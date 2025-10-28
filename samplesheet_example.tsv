@@ -1,0 +1,4 @@
+sample_name	readgroup_name	library_name	platform_unit	platform_name	sequencing_center	breed	fastq_1	fastq_2
+ECA0001	ECA0001_A	lib1	unit1	ILLUMINA	SequencingCenter	Breed1	/path/to/ECA0001_lane1_R1.fastq.gz	/path/to/ECA0001_lane1_R2.fastq.gz
+ECA0001	ECA0001_B	lib1	unit2	ILLUMINA	SequencingCenter	Breed1	/path/to/ECA0001_lane2_R1.fastq.gz	/path/to/ECA0001_lane2_R2.fastq.gz
+ECA0002	ECA0002_A	lib2	unit3	ILLUMINA	SequencingCenter	Breed2	/path/to/ECA0002_lane1_R1.fastq.gz	/path/to/ECA0002_lane1_R2.fastq.gz

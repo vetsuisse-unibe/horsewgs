@@ -1,0 +1,59 @@
+# Nextflow work directory
+work/
+.nextflow/
+.nextflow.log*
+.nextflow.pid
+
+# Results and output directories
+results*/
+final_gvcf/
+vcf/
+
+# SLURM logs
+*.out
+*.err
+slurm-*.out
+nextflow_*.out
+nextflow_*.err
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+
+# Data files (large reference files)
+*.fa
+*.fasta
+*.fai
+*.dict
+*.bam
+*.bai
+*.cram
+*.crai
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.g.vcf.gz
+*.g.vcf.gz.tbi
+*.bed
+*.bed.gz
+*.txt
+
+# Sample data (exclude real data, keep examples)
+samplesheet_new_samples.tsv
+samplesheet.tsv
+samplesheet.csv
+*sampleSheet*.txt
+!samplesheet_example.tsv
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
