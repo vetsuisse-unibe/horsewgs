@@ -50,47 +50,12 @@ if (!params.input) {
 
 // Create input channels
 workflow {
-    // Read samplesheet
-    Channel
-        .fromPath(params.input)
-        .splitCsv(header:true, sep:'\t')
-        .map { row -> 
-            def meta = [
-                id: row.sample_name,
-                sample: row.sample_name,
-                readgroup: row.readgroup_name,
-                library: row.library_name,
-                platform_unit: row.platform_unit,
-                platform: row.platform_name,
-                center: row.sequencing_center,
-                breed: row.breed
-            ]
-            return [ meta, file(row.fastq_1), file(row.fastq_2) ]
-        }
-        .set { reads_ch }
-
     // Reference files (as value channels for reuse)
     reference_ch = Channel.value(file(params.reference))
     fai_ch = Channel.value(file(params.fai))
     dict_ch = Channel.value(file(params.dict))
-    bwa_index_ch = Channel.fromPath("${params.reference}.{amb,ann,bwt,pac,sa}").collect()
-
-    // Run quality control workflow
-    QC(reads_ch)
-
-    // Run alignment workflow
-    ALIGN(QC.out.reads, reference_ch, bwa_index_ch)
-
-    // Run variant calling workflow
-    VARIANT_CALLING(
-        ALIGN.out.bam,
-        ALIGN.out.bai,
-        reference_ch,
-        fai_ch,
-        dict_ch
-    )
     
-    // Optionally run joint genotyping
+    // Run joint genotyping mode (skip QC/ALIGN/VARIANT_CALLING)
     if (params.run_joint_genotyping) {
         if (!params.intervals_file) {
             error "Joint genotyping requires --intervals_file parameter"
@@ -131,6 +96,43 @@ workflow {
                 params.snpeff_db
             )
         }
+    } else {
+        // Run full pipeline to generate GVCFs (QC → ALIGN → VARIANT_CALLING)
+        // Read samplesheet
+        Channel
+            .fromPath(params.input)
+            .splitCsv(header:true, sep:'\t')
+            .map { row -> 
+                def meta = [
+                    id: row.sample_name,
+                    sample: row.sample_name,
+                    readgroup: row.readgroup_name,
+                    library: row.library_name,
+                    platform_unit: row.platform_unit,
+                    platform: row.platform_name,
+                    center: row.sequencing_center,
+                    breed: row.breed
+                ]
+                return [ meta, file(row.fastq_1), file(row.fastq_2) ]
+            }
+            .set { reads_ch }
+        
+        bwa_index_ch = Channel.fromPath("${params.reference}.{amb,ann,bwt,pac,sa}").collect()
+        
+        // Run quality control workflow
+        QC(reads_ch)
+        
+        // Run alignment workflow
+        ALIGN(QC.out.reads, reference_ch, bwa_index_ch)
+        
+        // Run variant calling workflow
+        VARIANT_CALLING(
+            ALIGN.out.bam,
+            ALIGN.out.bai,
+            reference_ch,
+            fai_ch,
+            dict_ch
+        )
     }
 }
 
