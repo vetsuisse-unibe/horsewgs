@@ -8,7 +8,7 @@ process GENOMICSDB_IMPORT {
     tuple val(interval_id), path(interval_file)
     
     output:
-    tuple val(interval_id), path("genomicsdb_${interval_id}"), emit: db
+    tuple val(interval_id), path("genomicsdb_${interval_id}"), path(interval_file), emit: db
     
     script:
     def mem_gb = task.memory.toGiga() - 4
